@@ -1,0 +1,53 @@
+{
+  "name": "Bai Tong Thai — Redmond Menu",
+  "short_name": "Bai Tong Menu",
+  "description": "Digital PWA food menu for Bai Tong Thai Restaurant — Redmond. Browse authentic Thai dishes by category, filter by dietary preferences, customize spice levels, and save table picks offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#EFE4D8",
+  "theme_color": "#0F5230",
+  "lang": "en",
+  "categories": ["food", "lifestyle"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Lunch & Combos",
+      "short_name": "Lunch",
+      "description": "Weekday Lunch Specials & $18.95 Lunch Combo",
+      "url": "./index.html#category/lunch"
+    },
+    {
+      "name": "Happy Hour",
+      "short_name": "Happy Hour",
+      "description": "3PM–5PM Happy Hour Menu & $14.95 Combos",
+      "url": "./index.html#category/happy-hour"
+    },
+    {
+      "name": "Curries",
+      "short_name": "Curries",
+      "description": "Authentic Thai Curries",
+      "url": "./index.html#category/curries"
+    }
+  ]
+}

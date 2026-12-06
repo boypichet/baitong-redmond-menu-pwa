@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bai Tong Thai — Redmond Digital Menu</title>
+  <meta name="description" content="Explore the authentic Thai menu of Bai Tong Thai Restaurant in Redmond. Browse appetizers, soups, salads, curries, entrees, noodles, rice, weekday lunch, happy hour, and Thai teas." />
+  <meta name="theme-color" content="#0F5230" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bai Tong Menu" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icons/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- HOME VIEW: Category Hub -->
+    <div id="home-view" class="view view-home">
+      <header class="home-header">
+        <div class="home-utility-bar">
+          <div class="utility-left">
+            <button id="btn-install-pill" class="install-pill hidden" type="button" aria-label="Install App">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-i18n="installApp">Install App</span>
+            </button>
+          </div>
+          <div class="utility-actions">
+            <button id="btn-open-search" class="icon-circle" type="button" aria-label="Search menu" title="Search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5"/>
+                <line x1="20" y1="20" x2="16.4" y2="16.4"/>
+              </svg>
+            </button>
+            <button id="btn-open-info" class="icon-circle" type="button" aria-label="Restaurant info and hours" title="Info & Hours">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </button>
+            <button id="btn-open-picks" class="icon-circle icon-circle-picks" type="button" aria-label="My table picks" title="Table Picks">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                <rect x="9" y="3" width="6" height="4" rx="1"/>
+                <line x1="9" y1="12" x2="15" y2="12"/>
+                <line x1="9" y1="16" x2="13" y2="16"/>
+              </svg>
+              <span id="picks-badge-home" class="badge-count hidden">0</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="brand-tagline" data-i18n="tagline">AUTHENTIC THAI CUISINE · SINCE 1989</p>
+
+        <div class="brand-row">
+          <div class="brand-identity">
+            <img src="./assets/icons/logo-trim.png" alt="Bai Tong Thai" class="brand-logo" width="138" height="72" />
+            <h1 class="sr-only">Bai Tong Thai Restaurant — Redmond Menu</h1>
+            <span class="branch-badge">
+              <span class="branch-dot" aria-hidden="true"></span>
+              <span data-i18n="branchName">Redmond</span>
+            </span>
+          </div>
+
+          <div class="lang-switcher">
+            <label for="lang-select" class="sr-only">Language</label>
+            <select id="lang-select" class="lang-select" aria-label="Select Language">
+              <option value="en">English</option>
+              <option value="th">ภาษาไทย</option>
+            </select>
+            <svg class="lang-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+        </div>
+      </header>
+
+      <main class="home-main">
+        <div id="category-grid" class="category-grid" role="list" aria-label="Menu Categories">
+          <!-- Category cards rendered dynamically -->
+        </div>
+      </main>
+
+      <footer class="home-footer">
+        <div class="footer-divider" aria-hidden="true"></div>
+        <p class="footer-notice" data-i18n="gratuityShort">
+          A 20% service charge is added to parties of 6 or more (100% paid directly to employees).
+        </p>
+        <div class="footer-links">
+          <button id="btn-footer-story" class="text-link" type="button" data-i18n="ourStory">Our 1989 Story & Policies</button>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <button id="btn-footer-install" class="text-link" type="button" data-i18n="addToHome">Add to Home Screen</button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- CATEGORY DETAIL VIEW -->
+    <div id="category-view" class="view view-category hidden" aria-hidden="true">
+      <header class="category-topbar">
+        <div class="topbar-inner">
+          <button id="btn-back-home" class="back-btn" type="button" aria-label="Back to categories">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            <span data-i18n="menuLabel">Menu</span>
+          </button>
+
+          <div class="topbar-title-wrap">
+            <h2 id="cat-view-title" class="topbar-title"></h2>
+            <span id="cat-view-count" class="topbar-count"></span>
+          </div>
+
+          <div class="topbar-right">
+            <button id="btn-cat-search" class="icon-circle icon-circle-sm" type="button" aria-label="Search menu">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5"/>
+                <line x1="20" y1="20" x2="16.4" y2="16.4"/>
+              </svg>
+            </button>
+            <button id="btn-cat-picks" class="icon-circle icon-circle-sm icon-circle-picks" type="button" aria-label="My table picks">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                <rect x="9" y="3" width="6" height="4" rx="1"/>
+                <line x1="9" y1="12" x2="15" y2="12"/>
+                <line x1="9" y1="16" x2="13" y2="16"/>
+              </svg>
+              <span id="picks-badge-cat" class="badge-count hidden">0</span>
+            </button>
+          </div>
+        </div>
+
+        <nav id="category-tabs" class="category-tabs" aria-label="Switch Category">
+          <!-- Horizontal category switcher pills -->
+        </nav>
+      </header>
+
+      <main class="category-main">
+        <div id="category-hero" class="category-hero">
+          <!-- Subtle hero banner + context notes -->
+        </div>
+
+        <div id="dietary-filters" class="dietary-filters" role="group" aria-label="Filter dishes">
+          <!-- Filter pills -->
+        </div>
+
+        <div id="category-combos" class="category-combos">
+          <!-- Featured Lunch / Happy Hour Combo cards when applicable -->
+        </div>
+
+        <div id="dish-sections" class="dish-sections">
+          <!-- Dish cards rendered here -->
+        </div>
+      </main>
+    </div>
+
+    <!-- FLOATING TABLE PICKS BAR -->
+    <div id="floating-picks-bar" class="floating-picks-bar hidden">
+      <button id="btn-floating-picks" class="floating-picks-btn" type="button">
+        <span class="floating-picks-left">
+          <span id="floating-picks-count" class="floating-count-pill">0</span>
+          <span data-i18n="viewTablePicks">View Table Picks</span>
+        </span>
+        <span id="floating-picks-total" class="floating-total">$0.00</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- DISH DETAIL BOTTOM SHEET -->
+  <div id="dish-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dish-modal-title">
+    <div class="sheet-card">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button id="btn-close-dish" class="sheet-close" type="button" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <div id="dish-modal-body" class="sheet-body"></div>
+      <div class="sheet-footer">
+        <div class="sheet-price-wrap">
+          <span class="sheet-price-label" data-i18n="estimatedPrice">Estimated</span>
+          <span id="dish-modal-price" class="sheet-price-val">$0.00</span>
+        </div>
+        <button id="btn-add-pick" class="primary-btn" type="button" data-i18n="addToTablePicks">Add to Table Picks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL SEARCH OVERLAY -->
+  <div id="search-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Search Menu">
+    <div class="sheet-card sheet-card-tall">
+      <div class="search-header">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/>
+          </svg>
+          <input id="global-search-input" type="search" class="search-input" placeholder="Search dishes, ingredients, GF, spicy..." autocomplete="off" />
+          <button id="btn-clear-search" class="search-clear hidden" type="button" aria-label="Clear search">&times;</button>
+        </div>
+        <button id="btn-close-search" class="text-close-btn" type="button" data-i18n="close">Close</button>
+      </div>
+      <div id="search-quick-tags" class="search-quick-tags"></div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- TABLE PICKS DRAWER -->
+  <div id="picks-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="picks-modal-title">
+    <div class="sheet-card sheet-card-tall">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="drawer-header">
+        <div>
+          <h3 id="picks-modal-title" class="drawer-title" data-i18n="tablePicksTitle">Table Picks</h3>
+          <p class="drawer-subtitle" data-i18n="tablePicksSub">Shortlist dishes to share with your server</p>
+        </div>
+        <button id="btn-close-picks" class="sheet-close sheet-close-inline" type="button" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="picks-toolbar">
+        <button id="btn-server-mode" class="toggle-chip" type="button" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span data-i18n="serverView">Show to Server Mode</span>
+        </button>
+        <button id="btn-clear-picks" class="text-danger-btn" type="button" data-i18n="clearAll">Clear All</button>
+      </div>
+      <div id="picks-list" class="picks-list"></div>
+      <div id="picks-summary" class="picks-summary"></div>
+    </div>
+  </div>
+
+  <!-- RESTAURANT INFO, STORY & POLICIES MODAL -->
+  <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="sheet-card sheet-card-tall">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="drawer-header">
+        <div>
+          <h3 id="info-modal-title" class="drawer-title">Bai Tong Thai · Redmond</h3>
+          <p class="drawer-subtitle" data-i18n="infoSub">Heritage, Hours, Spice Guide & Policies</p>
+        </div>
+        <button id="btn-close-info" class="sheet-close sheet-close-inline" type="button" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div id="info-modal-body" class="sheet-body info-body"></div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN PHOTO LIGHTBOX -->
+  <div id="lightbox-modal" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="Dish Photo Viewer">
+    <div class="lightbox-topbar">
+      <span id="lightbox-counter" class="lightbox-counter">1 / 1</span>
+      <div class="lightbox-top-actions">
+        <button id="btn-lightbox-zoom" class="lightbox-icon-btn" type="button" aria-label="Toggle zoom" title="Zoom">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5"/>
+            <line x1="20" y1="20" x2="16.4" y2="16.4"/>
+            <line x1="11" y1="8" x2="11" y2="14"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+        </button>
+        <button id="btn-close-lightbox" class="lightbox-icon-btn" type="button" aria-label="Close photo viewer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="lightbox-stage" class="lightbox-stage">
+      <button id="btn-lightbox-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous photo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <div class="lightbox-img-frame">
+        <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+      </div>
+      <button id="btn-lightbox-next" class="lightbox-nav lightbox-next" type="button" aria-label="Next photo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="lightbox-caption">
+      <div class="lightbox-caption-inner">
+        <div class="lightbox-caption-head">
+          <div class="lightbox-caption-titles">
+            <h3 id="lightbox-title" class="lightbox-title"></h3>
+            <p id="lightbox-subtitle" class="lightbox-subtitle"></p>
+          </div>
+          <span id="lightbox-price" class="lightbox-price"></span>
+        </div>
+        <p id="lightbox-desc" class="lightbox-desc"></p>
+        <div class="lightbox-caption-foot">
+          <span class="lightbox-hint" data-i18n="zoomHint">Tap image to zoom · Swipe to browse</span>
+          <button id="btn-lightbox-pick" class="lightbox-pick-btn" type="button">+ <span data-i18n="pickBtn">Pick</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./js/menu-data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
