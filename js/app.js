@@ -930,24 +930,126 @@
   }
 
   /* ========================================================================
-     PWA Install & Service Worker
+     PWA Save as App Icon Modal & Service Worker
      ======================================================================== */
-  async function triggerInstallPrompt() {
-    if (!state.deferredInstallPrompt) {
-      openInfoModal();
-      return;
+  function isStandaloneApp() {
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function isIOSDevice() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function openInstallModal() {
+    const body = document.getElementById('install-modal-body');
+    const ios = isIOSDevice();
+    const hasNativePrompt = Boolean(state.deferredInstallPrompt);
+    const steps = ios
+      ? [t('iosStep1'), t('iosStep2'), t('iosStep3')]
+      : [t('androidStep1'), t('androidStep2'), t('androidStep3')];
+
+    const iconSrc = (document.querySelector('.install-pill-icon') && document.querySelector('.install-pill-icon').getAttribute('src')) || './assets/icons/icon-192.png';
+
+    body.innerHTML = `
+      <div class="install-preview-card">
+        <div class="install-app-icon-wrap">
+          <img class="install-app-icon-img" src="${iconSrc}" alt="Bai Tong Menu Icon" />
+        </div>
+        <div class="install-app-name">${escapeHtml(t('installAppLabel'))}</div>
+        <p class="install-app-desc">${escapeHtml(t('installGuideText'))}</p>
+      </div>
+
+      ${hasNativePrompt ? `
+        <div class="install-actions-stack" style="margin-bottom: 14px;">
+          <button id="btn-install-native" class="primary-btn" type="button">${escapeHtml(t('installNow'))}</button>
+        </div>
+      ` : `
+        <ol class="install-steps">
+          ${steps.map((step, i) => `
+            <li class="install-step">
+              <span class="install-step-num">${i + 1}</span>
+              <span>${escapeHtml(step)}</span>
+            </li>
+          `).join('')}
+        </ol>
+      `}
+
+      <div class="install-actions-stack">
+        <button id="btn-copy-menu-link" class="secondary-btn" type="button">${escapeHtml(t('copyMenuLink'))}</button>
+      </div>
+      <p class="install-inapp-hint">${escapeHtml(t('inAppHint'))}</p>
+    `;
+
+    const nativeBtn = document.getElementById('btn-install-native');
+    if (nativeBtn) {
+      nativeBtn.addEventListener('click', runNativeInstallPrompt);
     }
-    state.deferredInstallPrompt.prompt();
-    await state.deferredInstallPrompt.userChoice;
+
+    const copyBtn = document.getElementById('btn-copy-menu-link');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const shareUrl = window.location.origin && window.location.origin !== 'null'
+          ? window.location.origin + window.location.pathname
+          : 'https://menu.webbook.live/baitong-red/';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(() => showToast(t('linkCopied'))).catch(() => showToast(shareUrl));
+        } else {
+          showToast(shareUrl);
+        }
+      });
+    }
+
+    document.getElementById('install-modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeInstallModal() {
+    document.getElementById('install-modal').classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  async function runNativeInstallPrompt() {
+    if (!state.deferredInstallPrompt) return;
+    const promptEvent = state.deferredInstallPrompt;
     state.deferredInstallPrompt = null;
-    document.getElementById('btn-install-pill').classList.add('hidden');
+    promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice && choice.outcome === 'accepted') {
+      closeInstallModal();
+      document.getElementById('btn-install-pill').classList.add('hidden');
+      showToast(t('installedToast'));
+    } else {
+      openInstallModal();
+    }
+  }
+
+  function triggerInstallPrompt() {
+    openInstallModal();
   }
 
   function initPWA() {
+    const pill = document.getElementById('btn-install-pill');
+    if (pill && isStandaloneApp()) {
+      pill.classList.add('hidden');
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       state.deferredInstallPrompt = e;
-      document.getElementById('btn-install-pill').classList.remove('hidden');
+      if (pill && !isStandaloneApp()) {
+        pill.classList.remove('hidden');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      state.deferredInstallPrompt = null;
+      if (pill) pill.classList.add('hidden');
+      closeInstallModal();
+      showToast(t('installedToast'));
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
@@ -971,7 +1073,7 @@
   function closeLightbox() {
     state.lightbox.zoomed = false;
     document.getElementById('lightbox-modal').classList.add('hidden');
-    const anyModalOpen = ['dish-modal', 'search-modal', 'picks-modal', 'info-modal']
+    const anyModalOpen = ['dish-modal', 'search-modal', 'picks-modal', 'info-modal', 'install-modal']
       .some((id) => !document.getElementById(id).classList.contains('hidden'));
     if (!anyModalOpen) {
       document.body.style.overflow = '';
@@ -1090,9 +1192,10 @@
 
     document.getElementById('btn-open-info').addEventListener('click', openInfoModal);
     document.getElementById('btn-footer-story').addEventListener('click', openInfoModal);
-    document.getElementById('btn-footer-install').addEventListener('click', triggerInstallPrompt);
-    document.getElementById('btn-install-pill').addEventListener('click', triggerInstallPrompt);
+    document.getElementById('btn-footer-install').addEventListener('click', openInstallModal);
+    document.getElementById('btn-install-pill').addEventListener('click', openInstallModal);
     document.getElementById('btn-close-info').addEventListener('click', closeInfoModal);
+    document.getElementById('btn-close-install').addEventListener('click', closeInstallModal);
 
     document.getElementById('btn-close-dish').addEventListener('click', closeDishModal);
     document.getElementById('btn-add-pick').addEventListener('click', addCurrentDishToPicks);
@@ -1130,7 +1233,7 @@
     }, { passive: true });
 
     // Close modals when clicking backdrop or pressing Escape
-    ['dish-modal', 'search-modal', 'picks-modal', 'info-modal'].forEach((id) => {
+    ['dish-modal', 'search-modal', 'picks-modal', 'info-modal', 'install-modal'].forEach((id) => {
       const backdrop = document.getElementById(id);
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) {
@@ -1157,7 +1260,7 @@
         }
       }
       if (e.key === 'Escape') {
-        ['dish-modal', 'search-modal', 'picks-modal', 'info-modal'].forEach((id) => {
+        ['dish-modal', 'search-modal', 'picks-modal', 'info-modal', 'install-modal'].forEach((id) => {
           document.getElementById(id).classList.add('hidden');
         });
         document.body.style.overflow = '';

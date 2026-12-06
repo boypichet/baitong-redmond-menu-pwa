@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baitong-redmond-menu-v3';
+const CACHE_NAME = 'baitong-redmond-menu-v4';
 
 const PRECACHE_URLS = [
   './',
