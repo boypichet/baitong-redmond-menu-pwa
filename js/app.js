@@ -4,13 +4,44 @@
   const DATA = window.BAITONG_DATA;
   const STORAGE_KEYS = {
     lang: 'baitong_redmond_lang_v1',
-    picks: 'baitong_redmond_picks_v1'
+    picks: 'baitong_redmond_picks_v1',
+    notesEnabled: 'baitong_redmond_notes_enabled_v1'
   };
+
+  function loadNotesEnabled() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get('notes') || '').toLowerCase();
+      if (q === 'on' || q === '1' || q === 'true') {
+        localStorage.setItem(STORAGE_KEYS.notesEnabled, 'true');
+        return true;
+      }
+      if (q === 'off' || q === '0' || q === 'false') {
+        localStorage.setItem(STORAGE_KEYS.notesEnabled, 'false');
+        return false;
+      }
+      const saved = localStorage.getItem(STORAGE_KEYS.notesEnabled);
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+    } catch {
+      // Ignore storage/URL errors
+    }
+    return Boolean(DATA.features && DATA.features.tableNotesDefault);
+  }
+
+  function saveNotesEnabled(val) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.notesEnabled, String(Boolean(val)));
+    } catch {
+      // Ignore quota errors
+    }
+  }
 
   const state = {
     lang: localStorage.getItem(STORAGE_KEYS.lang) || 'en',
     activeCategoryId: null,
     activeFilter: 'all',
+    notesEnabled: loadNotesEnabled(),
     picks: loadPicks(),
     serverMode: false,
     modalDish: null,
@@ -321,7 +352,7 @@
                 <span class="combo-price">${money(combo.price)}</span>
               </div>
               <p class="combo-desc">${escapeHtml(combo.desc[state.lang] || combo.desc.en)}</p>
-              <button class="combo-cta" type="button" data-combo-id="${combo.id}">+ ${escapeHtml(t('addToTablePicks'))}</button>
+              ${state.notesEnabled ? `<button class="combo-cta" type="button" data-combo-id="${combo.id}">+ ${escapeHtml(t('addToTablePicks'))}</button>` : ''}
             </div>
             ${combo.image ? `
               <button class="combo-thumb-btn" type="button" data-combo-zoom="${combo.id}" aria-label="${escapeHtml(t('viewPhoto'))}: ${escapeHtml(combo.name[state.lang] || combo.name.en)}">
@@ -399,9 +430,11 @@
   }
 
   function renderDishCard(item, catLabel = '') {
-    const isPicked = state.picks.some((p) => p.dishId === item.id);
+    const isPicked = state.notesEnabled && state.picks.some((p) => p.dishId === item.id);
     const primaryTitle = state.lang === 'th' && item.thName ? item.thName : item.name;
     const secondaryTitle = state.lang === 'th' ? item.name : (item.thName || '');
+    const noteText = item.note || (item.allowSpice ? 'Spice 0–5 ★' : '');
+    const showFooter = Boolean(noteText || state.notesEnabled);
 
     return `
       <article class="dish-card" data-dish-id="${item.id}" tabindex="0" role="button">
@@ -427,12 +460,16 @@
             </button>
           ` : ''}
         </div>
-        <div class="dish-footer">
-          <span class="dish-note">${escapeHtml(item.note || (item.allowSpice ? 'Spice 0–5 ★' : ''))}</span>
-          <button class="pick-mini-btn ${isPicked ? 'picked' : ''}" type="button" data-quick-pick="${item.id}">
-            ${isPicked ? '✓ ' + escapeHtml(t('pickedBtn')) : '+ ' + escapeHtml(t('pickBtn'))}
-          </button>
-        </div>
+        ${showFooter ? `
+          <div class="dish-footer">
+            <span class="dish-note">${escapeHtml(noteText)}</span>
+            ${state.notesEnabled ? `
+              <button class="pick-mini-btn ${isPicked ? 'picked' : ''}" type="button" data-quick-pick="${item.id}">
+                ${isPicked ? '✓ ' + escapeHtml(t('pickedBtn')) : '+ ' + escapeHtml(t('pickBtn'))}
+              </button>
+            ` : ''}
+          </div>
+        ` : ''}
       </article>
     `;
   }
@@ -654,9 +691,11 @@
 
     const priceVal = computeModalPrice();
     document.getElementById('dish-modal-price').textContent = dish.priceLabel && !priceVal ? dish.priceLabel : money(priceVal);
+    document.getElementById('btn-add-pick').classList.toggle('hidden', !state.notesEnabled);
   }
 
   function addCurrentDishToPicks() {
+    if (!state.notesEnabled) return;
     const dish = state.modalDish;
     if (!dish) return;
 
@@ -707,21 +746,41 @@
   }
 
   /* ========================================================================
-     Table Picks Drawer
+     Table Notes Drawer & Feature Toggle Visibility
      ======================================================================== */
+  function setNotesEnabled(enabled) {
+    state.notesEnabled = Boolean(enabled);
+    saveNotesEnabled(state.notesEnabled);
+    updatePicksIndicators();
+    if (!state.notesEnabled) {
+      closePicksModal();
+    }
+    if (state.activeCategoryId) {
+      const cat = DATA.categories.find((c) => c.id === state.activeCategoryId);
+      if (cat) renderCategoryView(cat);
+    }
+    showToast(state.notesEnabled ? t('notesOnToast') : t('notesOffToast'));
+  }
+
   function updatePicksIndicators() {
+    const enabled = state.notesEnabled;
     const totalQty = state.picks.reduce((sum, p) => sum + p.qty, 0);
     const subtotal = state.picks.reduce((sum, p) => sum + p.unitPrice * p.qty, 0);
+
+    ['btn-open-picks', 'btn-cat-picks', 'btn-lightbox-pick'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', !enabled);
+    });
 
     ['picks-badge-home', 'picks-badge-cat'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
       el.textContent = totalQty;
-      el.classList.toggle('hidden', totalQty === 0);
+      el.classList.toggle('hidden', !enabled || totalQty === 0);
     });
 
     const bar = document.getElementById('floating-picks-bar');
-    bar.classList.toggle('hidden', totalQty === 0);
+    bar.classList.toggle('hidden', !enabled || totalQty === 0);
     document.getElementById('floating-picks-count').textContent = totalQty;
     document.getElementById('floating-picks-total').textContent = money(subtotal);
   }
@@ -876,6 +935,20 @@
 
     body.innerHTML = `
       <div class="info-section">
+        <h4 class="info-heading">${escapeHtml(t('menuSettingsHeading'))}</h4>
+        <label class="feature-toggle-card" for="toggle-table-notes">
+          <div class="feature-toggle-info">
+            <span class="feature-toggle-title">${escapeHtml(t('notesToggleTitle'))}</span>
+            <span class="feature-toggle-desc">${escapeHtml(t('notesToggleDesc'))}</span>
+          </div>
+          <span class="switch">
+            <input id="toggle-table-notes" type="checkbox" ${state.notesEnabled ? 'checked' : ''} />
+            <span class="switch-slider" aria-hidden="true"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="info-section">
         <h4 class="info-heading">${state.lang === 'th' ? 'เรื่องราวใบตอง · ตั้งแต่ปี 1989' : 'Our Story · Est. 1989'}</h4>
         <p class="story-quote">${escapeHtml(r.story[state.lang] || r.story.en)}</p>
       </div>
@@ -914,6 +987,13 @@
         </div>
       </div>
     `;
+
+    const notesToggle = document.getElementById('toggle-table-notes');
+    if (notesToggle) {
+      notesToggle.addEventListener('change', (e) => {
+        setNotesEnabled(e.target.checked);
+      });
+    }
 
     const installBtn = document.getElementById('btn-modal-install');
     if (installBtn) {
